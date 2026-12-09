@@ -59,5 +59,15 @@ resource "azurerm_virtual_machine_run_command" "virtual_machine_run_commands" {
       value = protected_parameter.value.value
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
