@@ -85,10 +85,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.virtual_machine_run_commands : (
+        (v.run_as_password_key_vault_id == null) == (v.run_as_password_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both run_as_password_key_vault_id and run_as_password_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_machine_run_commands : (
         (length(trimspace(v.name)) > 0) && (length(v.name) >= 1 && length(v.name) <= 80) && (can(regex("^[a-zA-Z0-9._-]+$", v.name))) && (can(regex("^[a-zA-Z0-9]", v.name))) && (can(regex("\\w$", v.name)))
       )
     ])
     error_message = "all of: must not be empty or only whitespace; must be between 1 and 80 characters; may only contain alphanumeric characters, dots, dashes and underscores; must begin with an alphanumeric character; must end with an alphanumeric character or underscore"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_machine_run_commands : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.virtual_machine_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -205,11 +221,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.virtual_machine_run_commands : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_machine_run_commands : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
